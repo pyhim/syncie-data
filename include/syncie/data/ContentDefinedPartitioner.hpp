@@ -15,11 +15,11 @@ static consteval std::array<uint64_t, 256> generate_gear_table() noexcept {
     std::array<std::uint64_t, 256> table{};
     uint64_t state = 0x123456789abcdefULL;
 
-    for (size_t i = 0; i < table.size(); ++i) {
+    for (uint64_t &i : table) {
         state ^= state << 13;
         state ^= state >> 7;
         state ^= state << 17;
-        table[i] = state;
+        i = state;
     }
 
     return table;
