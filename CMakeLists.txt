@@ -10,5 +10,12 @@ add_library(data STATIC
 
 target_include_directories(data PUBLIC include)
 
+target_precompile_headers(data PUBLIC
+        <vector>
+        <filesystem>
+        <span>
+        <array>
+)
+
 add_library(Syncie::data ALIAS data)
 
