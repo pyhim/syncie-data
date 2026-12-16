@@ -34,7 +34,8 @@ constexpr std::array biased_pattern_file_extensions = std::to_array<std::string_
     ".dll", ".exe", ".elf", ".wasm",
 });
 
-ByteOrderPattern analyze_byte_order_pattern(const std::filesystem::path& absolute_file_path) {
+ByteOrderPattern
+analyze_byte_order_pattern(const std::filesystem::path& absolute_file_path) {
     auto extension = absolute_file_path.extension().string();
     boost::algorithm::to_lower(extension);
 
