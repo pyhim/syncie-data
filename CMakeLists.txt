@@ -6,7 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(data STATIC
         src/classification.cpp
-        src/ContentDefinedPartitioner.cpp
 )
 
 target_include_directories(data PUBLIC include)
