@@ -11,6 +11,7 @@
 namespace syncie::data {
 
 // Classifies the byte-order pattern of the file as predictable or unpredictable.
-ByteOrderPattern analyze_byte_order_pattern(const std::filesystem::path& absolute_file_path);
+ByteOrderPattern
+analyze_byte_order_pattern(const std::filesystem::path& absolute_file_path);
 
 }
