@@ -12,7 +12,7 @@ namespace syncie::data {
 
 struct Sector {
     uint64_t start;
-    int length;
+    uint32_t length;
 
     [[nodiscard]] uint64_t
     end() const {
