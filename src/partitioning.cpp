@@ -6,6 +6,10 @@
 
 #include <array>
 
+#include <syncie/data/classification.hpp>
+
+namespace fs = std::filesystem;
+
 namespace syncie::data {
 
 static consteval std::array<uint64_t, 256>
@@ -74,6 +78,54 @@ cdc_next_sector_length(const std::span<const std::byte> data) noexcept {
     }
 
     return limit;
+}
+
+static uint32_t evaluate_optimal_sector_length(const FileSizeTier file_size_tier) noexcept {
+    switch (file_size_tier) {
+        case FileSizeTier::Micro:    return 8'192; // 8 KiB
+        case FileSizeTier::Tiny:     return 65'536; // 64 KiB
+        case FileSizeTier::Small:    return 262'144; // 256 KiB
+        case FileSizeTier::Medium:   return 786'432; // 768 KiB
+        case FileSizeTier::Big:      return 1'572'864; // 1.5 MiB
+        case FileSizeTier::Large:    return 4'194'304; // 4 MiB
+        case FileSizeTier::Gigantic: return 16'77'7216; // 16 MiB
+        default: return 0;
+    }
+}
+
+PartitionedFile
+fsc_partition_file(const fs::path &absolute_file_path) {
+    const auto file_size = fs::file_size(absolute_file_path);
+
+    if (file_size == 0) {
+        return PartitionedFile{absolute_file_path, {}};
+    }
+
+    const auto file_size_tier = classify_file_size(file_size);
+
+    const uint32_t default_sector_length =
+        file_size_tier == FileSizeTier::Insignificant ?
+        file_size :
+        evaluate_optimal_sector_length(file_size_tier);
+
+    const uint32_t sector_count =
+        std::ceil(static_cast<double>(file_size) / default_sector_length); // NOLINT(*-narrowing-conversions)
+    std::vector<Sector> sectors{sector_count};
+
+    size_t i = 0;
+    uint64_t offset = 0;
+    for (; i < sector_count - 1; i++, offset += default_sector_length) {
+        auto &[start, length] = sectors[i];
+        start = offset;
+        length = default_sector_length;
+    }
+
+    const uint32_t last_sector_length = file_size - offset;
+    auto &[start, length] = sectors[i];
+    start = offset;
+    length = last_sector_length;
+
+    return PartitionedFile{absolute_file_path, std::move(sectors)};
 }
 
 }

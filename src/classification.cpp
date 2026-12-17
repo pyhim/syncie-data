@@ -11,6 +11,8 @@
 
 #include <boost/algorithm/string/case_conv.hpp>
 
+namespace fs = std::filesystem;
+
 namespace syncie::data {
 
 constexpr std::array biased_pattern_file_extensions = std::to_array<std::string_view>({
@@ -34,8 +36,20 @@ constexpr std::array biased_pattern_file_extensions = std::to_array<std::string_
     ".dll", ".exe", ".elf", ".wasm",
 });
 
+static constexpr uint32_t KB = 1024;
+static constexpr uint32_t MB = KB * 1024;
+
+static constexpr uint32_t insignificant_threshold = 8 * KB;
+static constexpr uint32_t micro_threshold         = 512 * KB;
+static constexpr uint32_t tiny_threshold          = 4 * MB;
+static constexpr uint32_t small_threshold         = 16 * MB;
+static constexpr uint32_t medium_threshold        = 48 * MB;
+static constexpr uint32_t big_threshold           = 96 * MB;
+static constexpr uint32_t large_threshold         = 256 * MB;
+
+// It might seem like it's a fancy *entropy* algorithm, but no, at least not for now :D
 ByteOrderPattern
-analyze_byte_order_pattern(const std::filesystem::path& absolute_file_path) {
+analyze_byte_order_pattern(const fs::path& absolute_file_path) {
     auto extension = absolute_file_path.extension().string();
     boost::algorithm::to_lower(extension);
 
@@ -44,6 +58,33 @@ analyze_byte_order_pattern(const std::filesystem::path& absolute_file_path) {
     }
 
     return ByteOrderPattern::unpredictable;
+}
+
+FileSizeTier
+classify_file_size(const uintmax_t file_size) noexcept {
+    if (file_size <= insignificant_threshold) {
+        return FileSizeTier::Insignificant;
+    }
+    if (file_size <= micro_threshold) {
+        return FileSizeTier::Micro;
+    }
+    if (file_size <= tiny_threshold) {
+        return FileSizeTier::Tiny;
+    }
+    if (file_size <= small_threshold) {
+        return FileSizeTier::Small;
+    }
+    if (file_size <= medium_threshold) {
+        return FileSizeTier::Medium;
+    }
+    if (file_size <= big_threshold) {
+        return FileSizeTier::Big;
+    }
+    if (file_size <= large_threshold) {
+        return FileSizeTier::Large;
+    }
+
+    return FileSizeTier::Gigantic;
 }
 
 }
