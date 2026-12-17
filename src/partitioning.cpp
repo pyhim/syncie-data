@@ -108,8 +108,7 @@ fsc_partition_file(const fs::path &absolute_file_path) {
         file_size :
         evaluate_optimal_sector_length(file_size_tier);
 
-    const uint32_t sector_count =
-        std::ceil(static_cast<double>(file_size) / default_sector_length); // NOLINT(*-narrowing-conversions)
+    const uint32_t sector_count = 1 + (file_size - 1) / default_sector_length;
     std::vector<Sector> sectors{sector_count};
 
     size_t i = 0;
