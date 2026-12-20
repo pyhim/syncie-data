@@ -6,9 +6,12 @@
 
 #include <filesystem>
 
-#include "ByteOrderPattern.hpp"
-
 namespace syncie::data {
+
+enum class ByteOrderPattern {
+    unpredictable = 0,
+    predictable = 1,
+};
 
 enum class FileSizeTier {
     // File size is less than 8KB and ineligible for fragmentation.

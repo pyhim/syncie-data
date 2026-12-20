@@ -4,18 +4,13 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <span>
+#include <boost/cobalt/task.hpp>
 
 #include "PartitionedFile.hpp"
 
 namespace syncie::data {
 
-uint32_t
-cdc_next_sector_length(std::span<const std::byte> data) noexcept;
-
-PartitionedFile
-fsc_partition_file(const std::filesystem::path& absolute_file_path);
+boost::cobalt::task<PartitionedFile>
+partition_file(const std::filesystem::path &absolute_file_path);
 
 }
