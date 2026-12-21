@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <vector>
+#include <utility>
 
 namespace syncie::data {
 
@@ -27,7 +28,9 @@ class PartitionedFile final {
 public:
     PartitionedFile() = default;
 
-    PartitionedFile(std::filesystem::path file_path, std::vector<Sector> sectors);
+    PartitionedFile(std::filesystem::path file_path, std::vector<Sector> sectors)
+        : file_path{std::move(file_path)}, sectors{std::move(sectors)} {
+    }
 
     [[nodiscard]] const std::filesystem::path &
     getFilePath() const {
