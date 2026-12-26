@@ -25,7 +25,6 @@ endif()
 
 add_library(syncie-data STATIC
         src/classification.cpp
-        src/PartitionedFile.cpp
         src/partitioning.cpp
 )
 
