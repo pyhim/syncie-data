@@ -30,15 +30,15 @@ jobs:
           - os: windows-latest
             c_compiler: cl
             cpp_compiler: cl
-            compiler_args: \"/O2 /GL /DNDEBUG /link /LTCG\"
+            compiler_args: "/O2 /GL /DNDEBUG /link /LTCG"
           - os: ubuntu-latest
             c_compiler: clang
             cpp_compiler: clang++
-            compiler_args: \"-O3 -flto=thin -march=native -DNDEBUG\"
+            compiler_args: "-O3 -flto=thin -march=native -DNDEBUG"
           - os: macos-latest
             c_compiler: clang
             cpp_compiler: clang++
-            compiler_args: \"-O3 -flto=thin -march=native -DNDEBUG\"
+            compiler_args: "-O3 -flto=thin -march=native -DNDEBUG"
         exclude:
           - os: windows-latest
             c_compiler: gcc
@@ -67,8 +67,8 @@ jobs:
         -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
         -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
-        -DCMAKE_CXX_FLAGS_RELEASE:STRING=${{ matrix.compiler_args }}
-        -DCMAKE_C_FLAGS_RELEASE:STRING=${{ matrix.compiler_args }}
+        -DCMAKE_CXX_FLAGS_RELEASE:STRING="${{ matrix.compiler_args }}"
+        -DCMAKE_C_FLAGS_RELEASE:STRING="${{ matrix.compiler_args }}"
         -S ${{ github.workspace }}
 
     - name: Build
