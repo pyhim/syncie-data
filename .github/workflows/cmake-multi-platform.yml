@@ -35,7 +35,7 @@ jobs:
           - os: ubuntu-latest
             c_compiler: clang
             cpp_compiler: clang++
-            install_packages: "sudo apt-get update && sudo apt-get install -y libboost-all-dev catch2 liburing-dev"
+            install_packages: "sudo apt-get update && sudo apt-get install -y catch2 liburing-dev"
             compiler_args: "-O3 -flto=thin -march=native -DNDEBUG"
           - os: macos-latest
             c_compiler: clang
@@ -80,7 +80,7 @@ jobs:
 
     - name: Build
       # Build your program with the given configuration. Note that --config is needed because the default Windows generator is a multi-config generator (Visual Studio generator).
-      run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config ${{ matrix.build_type }} -j
+      run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config ${{ matrix.build_type }} --verbose -j
 
     - name: Test
       working-directory: ${{ steps.strings.outputs.build-output-dir }}
